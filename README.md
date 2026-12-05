@@ -1,134 +1,26 @@
 # Spell & Play
 
-**Spell & Play** is a web application that lets teachers, parents, and students create custom printable spelling worksheets (fill-in-the-blank, word search, scramble words, etc.) from their own word lists. It consists of:
+Spell & Play turns a spelling list into printable activities for home and the classroom. The worksheet builder updates the preview as you type and can print or download US Letter PDFs with optional answer keys.
 
-1. **Client**: A React/Vite front-end deployed on Vercel.
-2. **Server**: An Express API using OpenAI & Puppeteer to generate PDF worksheets, deployed on Fly.io.
+## Run the builder
 
----
-
-## Features
-
-* Create multiple activity types: Fill in the Blank, Word Search, Word Scramble, etc.
-* Preview worksheets in-browser before downloading.
-* Download high-quality PDF worksheets for printing.
-
----
-
-## Folder Structure
-
-```
-spelling-app/
-├── client/         # React front-end
-│   ├── public/
-│   │   ├── index.html
-│   │   ├── manifest.json
-│   │   └── favicon.png
-│   └── src/
-│       └── pages/
-│           ├── Preview.jsx
-│           ├── ActivityPicker.jsx
-│           └── WordEntry.jsx
-└── server/         # Express back-end
-    ├── templates/  # EJS templates for each activity
-    ├── index.js    # API implementation
-    ├── Dockerfile  # Production Docker setup
-    └── fly.toml    # Fly.io config
+```sh
+npm --prefix client ci
+npm run client
 ```
 
----
+Open the local URL printed by Vite. For a production build, run `npm --prefix client run build`. The build output goes to `client/dist`.
 
-## Getting Started
+## Make a worksheet
 
-### Prerequisites
+Enter up to 40 words and choose an activity. The example list is available in the builder. Word searches, scrambles, and missing-letter worksheets can be shuffled. For Fill in the blank, the example list comes with sentence clues. To use custom words, add sentences from **Edit sentence clues**. A spelling test can play words using the browser’s speech service when available.
 
-* Node.js v18+
-* npm
-* Docker (for local server PDF generation)
+Worksheet generation runs in the browser. The current draft is kept in session storage, and the Print option uses the browser’s print layout. The Download PDF option produces an image-based PDF. Use the Print option to save a PDF with selectable text in a supported browser.
 
-### Local Development
+## Project layout
 
-1. **Clone the repo**:
+- `client/index.html` and `client/src/studio/` provide the worksheet builder.
+- `client/public/` contains the favicon, share image, and other static assets.
+- `server/` contains the existing Express worksheet API. Its existing deployment and environment variables are independent of the builder. To run it locally for API work, install its dependencies, set `OPENAI_API_KEY` and `PORT=8080` in `server/.env`, and run `npm run server`.
 
-   ```bash
-   git clone https://github.com/YourUsername/SpellingPlay.git
-   cd SpellingPlay
-   ```
-
-2. **Set up environment variables**:
-
-   * `client/.env`:
-
-     ```bash
-     VITE_API_URL=http://localhost:8080
-     ```
-   * `server/.env`:
-
-     ```bash
-     OPENAI_API_KEY=sk-xxxYOURKEYxxx
-     PORT=8080
-     ```
-
-3. **Install dependencies**:
-
-   ```bash
-   # In project root
-   cd client && npm install
-   cd ../server && npm install
-   ```
-
-4. **Run the server**:
-
-   ```bash
-   cd server
-   npm run dev
-   ```
-
-5. **Run the client**:
-
-   ```bash
-   cd client
-   npm run dev
-   ```
-
-6. **Open** `http://localhost:5173` in your browser.
-
----
-
-## Building & Deployment
-
-### Server (Fly.io)
-
-1. **Configure secrets**:
-
-   ```bash
-   fly secrets set OPENAI_API_KEY=sk-xxxYOURKEYxxx
-   ```
-2. **Build & deploy**:
-
-   ```bash
-   cd server
-   flyctl deploy
-   ```
-
-### Client (Vercel)
-
-1. **Set environment variables** in your Vercel dashboard:
-
-   * `VITE_API_URL = https://<your-fly-app>.fly.dev`
-2. **Deploy** your client by pushing to the connected Git branch.
-
----
-
-## Usage
-
-1. Navigate to the app.
-2. Enter your word list and select an activity.
-3. Preview the worksheet PDF.
-4. Download and print.
-
----
-
-## License
-
-MIT © Your Name
+The client retains the Vercel route rewrites for `/activities`, `/preview`, `/help`, and `/privacy`.

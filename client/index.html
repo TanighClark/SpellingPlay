@@ -1,102 +1,84 @@
 <!doctype html>
 <html lang="en">
-
-
 <head>
-  <!-- ✅ Basic Meta -->
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spell & Play</title>
-  <meta name="description"
-    content="Make spelling practice fun and easy with printable games and activities. Perfect for kids, parents, and educators." />
-
-  <!-- ✅ Favicon -->
-  <link rel="icon" href="/favicon.png" type="image/png" />
-  <meta name="google-site-verification" content="8R-KFOAFzycjPv-dsMdIXnIXnW30q_xL8q_BtRAQNmw" />
-  <!-- ✅ SEO -->
-  <meta name="keywords"
-    content="spelling, spelling games, spelling worksheets, educational games, printable activities, kids learning" />
-  <meta name="author" content="Spell & Play Team" />
-
-  <!-- ✅ Social Sharing (Open Graph) -->
-  <meta property="og:title" content="Spell & Play" />
-  <meta property="og:description" content="Fun printable spelling games from your own word list." />
-  <meta property="og:image" content="/og-image.png" />
-  <meta property="og:url" content="https://spelling-play.vercel.app" />
-  <link rel="canonical" href="https://spelling-play.vercel.app/" />
-  <meta name="robots" content="index, follow" />
-  <meta name="language" content="en" />
-
-  <!-- Inter font -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f0">
+  <meta name="description" content="Make printable spelling worksheets from your own word lists. Choose an activity, preview the worksheet, and download a free PDF.">
+  <meta name="google-site-verification" content="8R-KFOAFzycjPv-dsMdIXnIXnW30q_xL8q_BtRAQNmw">
+  <meta property="og:title" content="Spell &amp; Play · Spelling worksheets">
+  <meta property="og:description" content="Turn your weekly spelling words into printable activities.">
+  <meta property="og:image" content="https://spelling-play.vercel.app/og-image.png">
+  <meta property="og:url" content="https://spelling-play.vercel.app/">
+  <link rel="icon" href="/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-
-
-
-
-
-
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Spell & Play" />
-  <meta name="twitter:description" content="Create printable spelling games and activities with your own word lists." />
-
-  <!-- JSON-LD Structured Data -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "Spell & Play",
-    "url": "https://spelling-play.vercel.app",
-    "description": "Make spelling practice fun and easy with printable games and activities. Perfect for kids, parents, and educators.",
-    "inLanguage": "en"
-  }
-  </script>
-
-  <!-- Tailwind is compiled via src/styles/tailwind.css; CDN removed to avoid conflicts -->
-
-
-  <!-- AOS (optional) -->
-  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
-  <script defer src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-
-  <!-- Optional: Comic Neue for playful headings -->
-  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-    }
-
-    .comic-font {
-      font-family: 'Comic Neue', cursive;
-    }
-  </style>
-
-
-  <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#2563eb" />
-
-  <!-- Google tag (gtag.js) -->
-
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'G-D6NH1B95JD');
-  </script>
-
-  <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background-color: #f8fafc;
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/studio/studio.css">
+  <title>Spell &amp; Play · Spelling worksheets</title>
 </head>
-
 <body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
-</body>
+  <a class="skip" href="#builder">Skip to worksheet builder</a>
+  <header class="header">
+    <div class="shell header-inner">
+      <a class="brand" href="./" aria-label="Spell and Play home"><span class="brand-mark" aria-hidden="true">Aa</span><span>Spell <b>&amp;</b> Play</span></a>
+      <nav aria-label="Main navigation"><a class="nav-current" href="#builder">Worksheet builder</a><a href="#help" data-info="help">Help</a></nav>
+    </div>
+  </header>
 
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Spelling practice,<br><em>made playful.</em></h1>
+        <p>Turn your weekly word list into printable activities for home or the classroom.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="art-spark spark-first">✦</span><span class="art-spark spark-second">✧</span><span class="art-spark spark-third">✦</span>
+        <div class="art-paper art-back"></div>
+        <div class="art-paper art-front">
+          <div class="art-heading"><b>WORD SEARCH</b><span>✱</span></div>
+          <div class="art-grid"><span>S</span><span>A</span><span>M</span><span>P</span><span>L</span><span>E</span><span>W</span><span>O</span><span>R</span><span>D</span><span>S</span><span>K</span><span>C</span><span>A</span><span>T</span><span>P</span><span>O</span><span>P</span></div>
+          <div class="art-writing"></div>
+        </div>
+        <span class="tile tile-a">A</span><span class="tile tile-b">B</span><span class="tile tile-c">C</span>
+      </div>
+    </section>
+
+    <div id="builder" class="workspace" tabindex="-1">
+      <div class="controls">
+        <section class="card words-card" aria-labelledby="words-heading">
+          <div class="card-intro"><span class="section-icon words-icon" aria-hidden="true">Aa</span><div><h2 id="words-heading">Your word list</h2><p>Paste a list or type your own spelling words.</p></div></div>
+          <div class="fields">
+            <label for="list-title">Worksheet title <span>(optional)</span></label>
+            <input id="list-title" maxlength="60" placeholder="e.g. This week’s spelling words" autocomplete="off">
+            <div class="field-heading"><label for="word-list">Spelling words</label><button type="button" id="sample" class="text-button">Use an example</button></div>
+            <textarea id="word-list" rows="4" maxlength="1500" aria-describedby="word-help word-error" placeholder="jump, frog, splash, green…" spellcheck="false" autocomplete="off"></textarea>
+            <div class="field-note"><span id="word-help">Separate with spaces, commas, or new lines.</span><span id="word-count" role="status">0 words</span></div>
+            <p id="word-error" role="alert" hidden></p>
+          </div>
+        </section>
+
+        <section class="card activity-card" aria-labelledby="activity-heading">
+          <div class="card-intro"><span class="section-icon activity-icon" aria-hidden="true">✦</span><div><h2 id="activity-heading">Choose an activity</h2><p>See each activity in the live preview.</p></div></div>
+          <fieldset id="activity-options" class="activities"><legend class="sr-only">Worksheet activity</legend></fieldset>
+          <div id="activity-settings" class="activity-settings" hidden></div>
+        </section>
+      </div>
+
+      <section class="card preview-card" id="preview" aria-labelledby="preview-heading">
+        <div class="preview-head"><div class="card-intro"><span class="section-icon preview-icon" aria-hidden="true">▤</span><div><h2 id="preview-heading">Worksheet preview</h2><p id="preview-meta">US Letter · 8.5 × 11 in</p></div></div><span class="preview-label" id="preview-label">Example</span></div>
+        <div id="paper-stage" class="paper-stage"><div id="paper-pages"></div></div>
+        <div class="preview-actions">
+          <label class="check"><input id="answer-key" type="checkbox"> Include answer key</label>
+          <div class="action-buttons"><button class="button secondary" id="print" type="button">Print</button><button class="button primary" id="download" type="button">Download PDF</button></div>
+          <p role="status" id="export-status" class="export-status" hidden></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="shell footer"><span>Spell &amp; Play</span><div><a href="#help" data-info="help">Help</a><a href="#privacy" data-info="privacy">Privacy</a></div></footer>
+  <dialog id="info" aria-labelledby="info-title"><div class="dialog-head"><h2 id="info-title"></h2><form method="dialog"><button class="button secondary" autofocus>Close</button></form></div><div id="info-body"></div></dialog>
+  <script type="module" src="./src/studio/app.js"></script>
+</body>
 </html>
