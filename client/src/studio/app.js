@@ -257,6 +257,7 @@ function refresh() {
 wordInput.addEventListener('input', refresh);
 titleInput.addEventListener('input', refresh);
 answerInput.addEventListener('change', refresh);
+byId('back-to-top').addEventListener('click', () => window.scrollTo(0, 0));
 byId('activity-options').addEventListener('change', (event) => {
   activity = event.target.value;
   byId('paper-stage').scrollTop = 0;

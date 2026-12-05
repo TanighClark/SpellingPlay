@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --ink: #252238;
   --quiet: #625d71;
   --purple: #5139a4;
@@ -14,7 +14,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; background: var(--wash); }
 button, input, textarea { font: inherit; }
 button, a, input[type='checkbox'], label:has(input[type='radio']) { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; }
@@ -30,7 +30,7 @@ h1, h2, h3, p { margin: 0; }
 
 .header { background: #fff; border-bottom: 1px solid #eae6ee; }
 .header-inner { min-height: 70px; display: flex; justify-content: space-between; align-items: center; gap: 18px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font: 800 1.35rem/1 var(--display); text-decoration: none; letter-spacing: -0.05em; }
+.brand { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; background: transparent; color: var(--ink); white-space: nowrap; font: 800 1.35rem/1 var(--display); letter-spacing: -0.05em; }
 .brand b { color: var(--purple); }
 .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #5b40b1; color: white; font-size: 1.04rem; transform: rotate(-6deg); letter-spacing: -0.07em; }
 nav { display: flex; gap: 26px; align-items: center; font-weight: 700; font-size: 0.88rem; white-space: nowrap; }
@@ -152,7 +152,7 @@ nav a:hover, .footer a:hover { text-decoration: underline; }
 .footer { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-top: 25px; padding: 18px 0 24px; border-top: 1px solid var(--border); color: var(--quiet); font-size: 0.84rem; }
 .footer > span { font-weight: 700; }
 .footer div { display: flex; gap: 20px; }
-dialog { width: min(100% - 36px, 590px); max-height: min(80vh, 680px); margin: auto; border: 1px solid var(--border); border-radius: 18px; padding: 22px; color: var(--ink); box-shadow: 0 12px 55px #27144048; }
+dialog { width: min(100% - 36px, 590px); max-height: min(80vh, 680px); margin: auto; border: 1px solid var(--border); border-radius: 18px; padding: 22px; background: #fff; color: var(--ink); box-shadow: 0 12px 55px #27144048; }
 dialog::backdrop { background: #25213688; }
 .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .dialog-head h2 { font-family: var(--display); }
