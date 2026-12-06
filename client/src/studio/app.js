@@ -5,6 +5,7 @@ const byId = (id) => document.getElementById(id);
 const wordInput = byId('word-list');
 const titleInput = byId('list-title');
 const settings = byId('activity-settings');
+const activityOptions = byId('activity-options');
 const answerInput = byId('answer-key');
 const downloadButton = byId('download');
 const printButton = byId('print');
@@ -19,6 +20,7 @@ let current;
 let readerIndex = -1;
 let readerSource = '';
 let clueRequest;
+let clueEditor;
 
 function element(tag, className, value) {
   const node = document.createElement(tag);
@@ -56,9 +58,10 @@ for (const entry of ACTIVITIES) {
   const icon = element('span', `choice-icon ${entry.color}`, entry.icon);
   icon.setAttribute('aria-hidden', 'true');
   const copy = element('span');
-  copy.append(element('span', 'choice-title', entry.name), element('span', 'choice-detail', entry.detail));
+  const detail = entry.id === 'fillblank' && sentenceEndpoint ? 'AI drafts editable clues' : entry.detail;
+  copy.append(element('span', 'choice-title', entry.name), element('span', 'choice-detail', detail));
   label.append(radio, icon, copy);
-  byId('activity-options').append(label);
+  activityOptions.append(label);
 }
 
 function sheetNode(page, index, total) {
@@ -142,15 +145,16 @@ function wordsWithoutClues() {
   return current.error ? [] : current.missingClues.filter((word) => !clues.has(word.toLowerCase()));
 }
 
-async function generateSentenceClues(key, inputs, status) {
+async function generateSentenceClues() {
   const words = wordsWithoutClues();
-  if (!words.length || clueRequest) return;
+  if (!clueEditor || !words.length || clueRequest) return;
+  const { key, inputs, status } = clueEditor;
   const request = { key, controller: new AbortController(), status };
   clueRequest = request;
   status.textContent = 'Generating sentences…';
   refresh();
   const timeout = window.setTimeout(() => request.controller.abort(), 24_000);
-  let message = 'Couldn’t generate sentences. Try again or enter your clues below.';
+  let message = 'Couldn’t generate sentences. Select the tile again or open Edit sentence clues.';
 
   try {
     const response = await fetch(sentenceEndpoint, {
@@ -162,15 +166,15 @@ async function generateSentenceClues(key, inputs, status) {
     const data = await response.json().catch(() => null);
     if (clueRequest !== request) return;
     if (!data) {
-      message = `The sentence service returned an unexpected response (${response.status}). You can enter your clues below.`;
+      message = `The sentence service returned an unexpected response (${response.status}). You can write your own clues in the editor.`;
     } else if (data.error === 'not_configured') {
-      message = 'Automatic sentence generation is unavailable. You can enter your clues below.';
+      message = 'Automatic sentence generation is unavailable. You can write your own clues in the editor.';
     } else if (data.error === 'generation_limit') {
-      message = 'Sentence generation has reached its usage limit. Try again later or enter your clues below.';
+      message = 'Sentence generation has reached its usage limit. Try again later or write your own clues in the editor.';
     } else if (data.diagnostic) {
       const { stage, status, codes } = data.diagnostic;
       const reference = [stage, status, ...(Array.isArray(codes) ? codes : [])].filter(Boolean).join('-');
-      message = `Couldn’t generate sentences (${reference}). Try again or enter your clues below.`;
+      message = `Couldn’t generate sentences (${reference}). Select the tile again or open Edit sentence clues.`;
     } else if (response.ok && Array.isArray(data.clues)) {
       const requested = new Map(words.map((word) => [word.toLowerCase(), word]));
       let added = 0;
@@ -185,9 +189,9 @@ async function generateSentenceClues(key, inputs, status) {
       }
       if (added) {
         const remaining = words.some((word) => !clues.has(word.toLowerCase()));
-        message = `${added} ${added === 1 ? 'clue added' : 'clues added'}. ${remaining ? 'Generate again or enter the remaining clues below.' : 'Review or edit them below.'}`;
+        message = `${added} ${added === 1 ? 'clue added' : 'clues added'}. ${remaining ? 'Select the tile again to fill the rest, or edit the clues below.' : 'Open Edit sentence clues to make changes.'}`;
       } else {
-        message = 'No usable clues came back. Try again or enter your clues below.';
+        message = 'No usable clues came back. Select the tile again or open Edit sentence clues.';
       }
     }
   } catch {
@@ -204,13 +208,15 @@ async function generateSentenceClues(key, inputs, status) {
 
 function setupClues(words, key) {
   const details = element('details');
-  details.open = settings.querySelector('details')?.open ?? true;
+  details.open = settings.querySelector('details')?.open ?? !sentenceEndpoint;
   const summary = element('summary', '', 'Edit sentence clues');
   const note = element('p', 'settings-note', 'Write a sentence that uses each spelling word exactly once. The worksheet replaces the word with a blank.');
   const status = element('p', 'settings-note');
   status.id = 'clue-status';
   status.setAttribute('role', 'status');
   details.append(summary, note, status);
+  const progress = element('p', 'settings-note');
+  progress.setAttribute('role', 'status');
   const inputs = new Map();
   for (const word of words) {
     const name = word.toLowerCase();
@@ -222,6 +228,7 @@ function setupClues(words, key) {
     input.addEventListener('input', () => {
       if (input.value.trim()) clues.set(name, input.value);
       else clues.delete(name);
+      if (!clueRequest) progress.textContent = '';
       refresh();
     });
     inputs.set(name, input);
@@ -229,15 +236,8 @@ function setupClues(words, key) {
     details.append(label);
   }
   if (sentenceEndpoint) {
-    const actions = element('div', 'settings-actions');
-    const generate = element('button', 'button primary', 'Generate sentences');
-    generate.type = 'button';
-    generate.id = 'generate-sentences';
-    const progress = element('p', 'settings-note');
-    progress.setAttribute('role', 'status');
-    generate.addEventListener('click', () => generateSentenceClues(key, inputs, progress));
-    actions.append(generate, element('span', 'settings-note', 'Uses AI to fill missing clues. You can edit them below.'));
-    settings.replaceChildren(actions, progress, details);
+    clueEditor = { key, inputs, status: progress };
+    settings.replaceChildren(progress, details);
   } else {
     settings.replaceChildren(details);
   }
@@ -291,6 +291,7 @@ function showSettings(words, selected, missingClues, example) {
     readerSource = '';
     readerIndex = -1;
   }
+  if (selected.id !== 'fillblank' || example) clueEditor = undefined;
   settings.hidden = !selected.random && selected.id !== 'spellingTest' && (selected.id !== 'fillblank' || example);
   if (settings.hidden) {
     settings.replaceChildren();
@@ -299,10 +300,8 @@ function showSettings(words, selected, missingClues, example) {
   }
   if (selected.id === 'fillblank') {
     if (settings.dataset.key !== key) setupClues(words, key);
-    const generate = byId('generate-sentences');
-    if (generate) {
-      generate.disabled = Boolean(clueRequest) || !wordsWithoutClues().length;
-      generate.textContent = clueRequest ? 'Generating…' : 'Generate sentences';
+    if (clueEditor && !clueEditor.status.textContent && wordsWithoutClues().length) {
+      clueEditor.status.textContent = 'Select the Fill in the blank tile to draft missing clues.';
     }
     const status = byId('clue-status');
     status.textContent = missingClues.length
@@ -357,10 +356,17 @@ wordInput.addEventListener('input', refresh);
 titleInput.addEventListener('input', refresh);
 answerInput.addEventListener('change', refresh);
 byId('back-to-top').addEventListener('click', () => window.scrollTo(0, 0));
-byId('activity-options').addEventListener('change', (event) => {
+activityOptions.addEventListener('change', (event) => {
   activity = event.target.value;
   byId('paper-stage').scrollTop = 0;
   refresh();
+  if (activity === 'fillblank') generateSentenceClues();
+});
+activityOptions.addEventListener('click', (event) => {
+  // A checked radio can be selected again without firing a change event.
+  if (activity === 'fillblank' && event.target.matches('input[name="activity"]:checked') && event.target.value === activity) {
+    generateSentenceClues();
+  }
 });
 byId('sample').addEventListener('click', () => {
   if (wordInput.value.trim() && wordInput.value !== EXAMPLE_WORDS.join('\n')) {
@@ -395,14 +401,14 @@ const dialog = byId('info');
 const info = {
   help: `<p>Enter your spelling words, choose an activity, and check the preview. You can print the worksheet or download it as a US Letter PDF.</p>
     <details><summary>How do I make a new puzzle?</summary><p>Select Shuffle worksheet below Word search, Word scramble, or Missing letters. Your word list stays in place.</p></details>
-    <details><summary>How do sentence clues work?</summary><p>In Fill in the blank, each clue uses its spelling word once. The activity replaces it with a blank and adds a word bank. Sample words have ready-made clues.${sentenceEndpoint ? ' Use Generate sentences to draft missing clues, or write your own.' : ' Write your own sentence clues in the editor.'}</p></details>
+    <details><summary>How do sentence clues work?</summary><p>In Fill in the blank, each clue uses its spelling word once. The activity replaces it with a blank and adds a word bank. Sample words have ready-made clues.${sentenceEndpoint ? ' Select the Fill in the blank tile to draft missing clues. Open Edit sentence clues to revise them or write your own.' : ' Write your own sentence clues in the editor.'}</p></details>
     <details><summary>How do I give a spelling test?</summary><p>Print the student page and read the words from your list or the answer key. On supported browsers, select Read first word to play the list one word at a time.</p></details>
     <details><summary>Contact support</summary><form class="contact" action="https://formsubmit.co/b95316bed3a9cb060204f8b64e259d13" method="POST">
       <input name="_subject" type="hidden" value="Spell &amp; Play support message">
       <label>Your name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label>
       <label>Message<textarea name="message" rows="3" required></textarea></label><button class="button primary" type="submit">Send message</button></form></details>`,
   privacy: `<p>Your worksheet is built in your browser. The app keeps your draft in this tab’s session storage so it can survive a refresh. Downloads stay on your device.</p>
-    ${sentenceEndpoint ? '<p>If you select Generate sentences, the spelling words that need clues are sent through Spell &amp; Play’s server to Cloudflare Workers AI.</p>' : ''}
+    ${sentenceEndpoint ? '<p>When you select Fill in the blank, spelling words that need automatic clues are sent through Spell &amp; Play’s server to Cloudflare Workers AI.</p>' : ''}
     <p>If you use the contact form, your message goes through FormSubmit to the site owner. The site requests fonts from Google. A spelling test uses your browser’s speech service when you choose to play a word aloud.</p>`,
 };
 
