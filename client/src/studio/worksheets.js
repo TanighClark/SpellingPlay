@@ -2,6 +2,7 @@ import { paginateSentences } from './sentence-layout.js';
 
 export const LIMIT = 40;
 export const WORD_LIMIT = 22;
+export const CLUE_LIMIT = 150;
 export const EXAMPLE_TITLE = 'Around the pond';
 export const EXAMPLE_WORDS = ['frog', 'pond', 'splash', 'green', 'reed', 'jump', 'lily', 'swim'];
 const EXAMPLE_SENTENCES = [
@@ -125,7 +126,7 @@ function groups(items, size) {
   return result;
 }
 
-function blankSentence(sentence, word) {
+export function blankSentence(sentence, word) {
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pattern = new RegExp(`(?<![\\p{L}'-])${escaped}(?![\\p{L}'-])`, 'giu');
   const normalized = sentence.normalize('NFC').replaceAll('’', "'").trim();

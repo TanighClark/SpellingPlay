@@ -1,10 +1,9 @@
 {
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "https://spelling-app.fly.dev/api/$1"
-    },
-    { "source": "/((?!.*\\.).*)", "destination": "/" }
+    { "source": "/api/health", "destination": "https://spelling-app.fly.dev/api/health" },
+    { "source": "/api/generate-pdf", "destination": "https://spelling-app.fly.dev/api/generate-pdf" },
+    { "source": "/api/generate-preview", "destination": "https://spelling-app.fly.dev/api/generate-preview" },
+    { "source": "/((?!api/|.*\\.).*)", "destination": "/" }
   ],
   "headers": [
     {
