@@ -159,13 +159,18 @@ async function generateSentenceClues(key, inputs, status) {
       body: JSON.stringify({ words }),
       signal: request.controller.signal,
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => null);
     if (clueRequest !== request) return;
-    if (!response.ok && data.diagnostic) console.warn('Sentence service diagnostic', data.diagnostic);
-    if (data.error === 'not_configured') {
+    if (!data) {
+      message = `The sentence service returned an unexpected response (${response.status}). You can enter your clues below.`;
+    } else if (data.error === 'not_configured') {
       message = 'Automatic sentence generation is unavailable. You can enter your clues below.';
     } else if (data.error === 'generation_limit') {
       message = 'Sentence generation has reached its usage limit. Try again later or enter your clues below.';
+    } else if (data.diagnostic) {
+      const { stage, status, codes } = data.diagnostic;
+      const reference = [stage, status, ...(Array.isArray(codes) ? codes : [])].filter(Boolean).join('-');
+      message = `Couldn’t generate sentences (${reference}). Try again or enter your clues below.`;
     } else if (response.ok && Array.isArray(data.clues)) {
       const requested = new Map(words.map((word) => [word.toLowerCase(), word]));
       let added = 0;
@@ -181,6 +186,8 @@ async function generateSentenceClues(key, inputs, status) {
       if (added) {
         const remaining = words.some((word) => !clues.has(word.toLowerCase()));
         message = `${added} ${added === 1 ? 'clue added' : 'clues added'}. ${remaining ? 'Generate again or enter the remaining clues below.' : 'Review or edit them below.'}`;
+      } else {
+        message = 'No usable clues came back. Try again or enter your clues below.';
       }
     }
   } catch {
