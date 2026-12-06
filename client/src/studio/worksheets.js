@@ -11,7 +11,12 @@ const EXAMPLE_SENTENCES = [
   'A tall reed grew beside the water.', 'Can you jump over the puddle?',
   'A white lily floated on the water.', 'Fish use their tails to swim.',
 ];
-const exampleClues = new Map(EXAMPLE_WORDS.map((word, i) => [word, EXAMPLE_SENTENCES[i]]));
+const builtInClues = new Map(EXAMPLE_WORDS.map((word, i) => [word, EXAMPLE_SENTENCES[i]]));
+builtInClues.set('the', 'I saw the moon rise.');
+
+export function builtInSentenceClue(word) {
+  return builtInClues.get(word.toLowerCase());
+}
 
 export const ACTIVITIES = [
   { id: 'wordsearch', name: 'Word search', detail: 'Find words in a grid', icon: '▦', color: 'mint', directions: 'Find and circle each word in the grid. Look across, down, and diagonally.', key: true, random: true },
@@ -165,7 +170,7 @@ export function createWorksheet({ words, title, activity, seed = 0, clues = new 
       case 'alphabeticalOrder': return { ...row, answer: sorted[index] };
       case 'fillblank': {
         const name = word.toLowerCase();
-        const clue = blankSentence(clues.get(name) ?? exampleClues.get(name) ?? '', word);
+        const clue = blankSentence(clues.get(name) ?? builtInSentenceClue(word) ?? '', word);
         if (!clue) missingClues.push(word);
         return { ...row, text: clue || 'Add a sentence for this word.', lines: 0 };
       }

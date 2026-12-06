@@ -13,7 +13,7 @@ Open the local URL printed by Vite. For a production build, run `npm --prefix cl
 
 ## Make a worksheet
 
-Enter up to 40 words and choose an activity. The example list is available in the builder. Word searches, scrambles, and missing-letter worksheets can be shuffled. Select **Fill in the blank** to draft missing sentence clues for the current list. Open **Edit sentence clues** to revise them or write your own. The example list comes with ready-made clues. A spelling test can play words using the browser’s speech service when available.
+Enter up to 40 words and choose an activity. The example list is available in the builder. Word searches, scrambles, and missing-letter worksheets can be shuffled. Select **Fill in the blank** to draft missing sentence clues. The builder requests clues once per word list, and list changes allow a new request for any missing clues. Open **Edit sentence clues** to revise them or write your own. The example list comes with ready-made clues. A spelling test can play words using the browser’s speech service when available.
 
 Worksheet generation runs in the browser. The current draft is kept in session storage, and the Print option uses the browser’s print layout. The Download PDF option produces an image-based PDF. Use the Print option to save a PDF with selectable text in a supported browser.
 

@@ -1,4 +1,4 @@
-import { ACTIVITIES, CLUE_LIMIT, EXAMPLE_TITLE, EXAMPLE_WORDS, LIMIT, blankSentence, createWorksheet, parseWords } from './worksheets.js';
+import { ACTIVITIES, CLUE_LIMIT, EXAMPLE_TITLE, EXAMPLE_WORDS, LIMIT, blankSentence, builtInSentenceClue, createWorksheet, parseWords } from './worksheets.js';
 import { downloadPdf } from './pdf.js';
 
 const byId = (id) => document.getElementById(id);
@@ -21,6 +21,8 @@ let readerIndex = -1;
 let readerSource = '';
 let clueRequest;
 let clueEditor;
+let attemptedClueList;
+let clueMessage = '';
 
 function element(tag, className, value) {
   const node = document.createElement(tag);
@@ -36,6 +38,7 @@ try {
   if (ACTIVITIES.some(({ id }) => id === saved.activity)) activity = saved.activity;
   answerInput.checked = saved.answerKey === true;
   if (Number.isSafeInteger(saved.seed)) seed = saved.seed;
+  if (typeof saved.attemptedClueList === 'string') attemptedClueList = saved.attemptedClueList;
   if (Array.isArray(saved.clues)) {
     for (const pair of saved.clues.slice(0, LIMIT)) {
       if (Array.isArray(pair) && typeof pair[0] === 'string' && typeof pair[1] === 'string') clues.set(pair[0], pair[1].slice(0, CLUE_LIMIT));
@@ -147,14 +150,14 @@ function wordsWithoutClues() {
 
 async function generateSentenceClues() {
   const words = wordsWithoutClues();
-  if (!clueEditor || !words.length || clueRequest) return;
-  const { key, inputs, status } = clueEditor;
-  const request = { key, controller: new AbortController(), status };
+  if (!clueEditor || !words.length || clueRequest || attemptedClueList === current.listKey) return;
+  const request = { controller: new AbortController() };
   clueRequest = request;
-  status.textContent = 'Generating sentences…';
+  attemptedClueList = current.listKey;
+  clueMessage = 'Generating sentences…';
   refresh();
   const timeout = window.setTimeout(() => request.controller.abort(), 24_000);
-  let message = 'Couldn’t generate sentences. Select the tile again or open Edit sentence clues.';
+  let message = 'Couldn’t generate sentences. Open Edit sentence clues to write your own.';
 
   try {
     const response = await fetch(sentenceEndpoint, {
@@ -170,11 +173,11 @@ async function generateSentenceClues() {
     } else if (data.error === 'not_configured') {
       message = 'Automatic sentence generation is unavailable. You can write your own clues in the editor.';
     } else if (data.error === 'generation_limit') {
-      message = 'Sentence generation has reached its usage limit. Try again later or write your own clues in the editor.';
+      message = 'Sentence generation has reached its usage limit. You can write your own clues in the editor.';
     } else if (data.diagnostic) {
       const { stage, status, codes } = data.diagnostic;
       const reference = [stage, status, ...(Array.isArray(codes) ? codes : [])].filter(Boolean).join('-');
-      message = `Couldn’t generate sentences (${reference}). Select the tile again or open Edit sentence clues.`;
+      message = `Couldn’t generate sentences (${reference}). Open Edit sentence clues to write your own.`;
     } else if (response.ok && Array.isArray(data.clues)) {
       const requested = new Map(words.map((word) => [word.toLowerCase(), word]));
       let added = 0;
@@ -184,14 +187,15 @@ async function generateSentenceClues() {
         const sentence = entry?.sentence;
         if (!word || clues.has(name) || typeof sentence !== 'string' || sentence.length > CLUE_LIMIT || !blankSentence(sentence, word)) continue;
         clues.set(name, sentence);
-        inputs.get(name).value = sentence;
+        const input = clueEditor?.inputs.get(name);
+        if (input) input.value = sentence;
         added += 1;
       }
       if (added) {
         const remaining = words.some((word) => !clues.has(word.toLowerCase()));
-        message = `${added} ${added === 1 ? 'clue added' : 'clues added'}. ${remaining ? 'Select the tile again to fill the rest, or edit the clues below.' : 'Open Edit sentence clues to make changes.'}`;
+        message = `${added} ${added === 1 ? 'clue added' : 'clues added'}. ${remaining ? 'Open Edit sentence clues to complete the rest.' : 'Open Edit sentence clues to make changes.'}`;
       } else {
-        message = 'No usable clues came back. Select the tile again or open Edit sentence clues.';
+        message = 'No usable clues came back. Open Edit sentence clues to write your own.';
       }
     }
   } catch {
@@ -200,7 +204,7 @@ async function generateSentenceClues() {
     window.clearTimeout(timeout);
     if (clueRequest === request) {
       clueRequest = undefined;
-      status.textContent = message;
+      clueMessage = message;
       refresh();
     }
   }
@@ -223,12 +227,12 @@ function setupClues(words, key) {
     const label = element('label', 'clue-label', word);
     const input = element('input', 'clue-input');
     input.maxLength = CLUE_LIMIT;
-    input.value = clues.get(name) || '';
+    input.value = clues.get(name) ?? builtInSentenceClue(word) ?? '';
     input.placeholder = 'Enter a sentence';
     input.addEventListener('input', () => {
       if (input.value.trim()) clues.set(name, input.value);
       else clues.delete(name);
-      if (!clueRequest) progress.textContent = '';
+      if (!clueRequest) clueMessage = '';
       refresh();
     });
     inputs.set(name, input);
@@ -236,7 +240,7 @@ function setupClues(words, key) {
     details.append(label);
   }
   if (sentenceEndpoint) {
-    clueEditor = { key, inputs, status: progress };
+    clueEditor = { inputs, status: progress };
     settings.replaceChildren(progress, details);
   } else {
     settings.replaceChildren(details);
@@ -281,11 +285,6 @@ function setupReader(words, key) {
 
 function showSettings(words, selected, missingClues, example) {
   const key = JSON.stringify([selected.id, words, example]);
-  if (clueRequest && (clueRequest.key !== key || current.error)) {
-    clueRequest.controller.abort();
-    clueRequest.status.textContent = '';
-    clueRequest = undefined;
-  }
   if (readerSource && readerSource !== key) {
     window.speechSynthesis?.cancel();
     readerSource = '';
@@ -300,8 +299,11 @@ function showSettings(words, selected, missingClues, example) {
   }
   if (selected.id === 'fillblank') {
     if (settings.dataset.key !== key) setupClues(words, key);
-    if (clueEditor && !clueEditor.status.textContent && wordsWithoutClues().length) {
-      clueEditor.status.textContent = 'Select the Fill in the blank tile to draft missing clues.';
+    if (clueEditor) {
+      const hint = attemptedClueList === current.listKey
+        ? 'Open Edit sentence clues to complete the remaining clues.'
+        : 'Select the Fill in the blank tile to draft missing clues.';
+      clueEditor.status.textContent = clueMessage || (wordsWithoutClues().length ? hint : '');
     }
     const status = byId('clue-status');
     status.textContent = missingClues.length
@@ -321,12 +323,19 @@ function showSettings(words, selected, missingClues, example) {
 
 function refresh() {
   const { words, error } = parseWords(wordInput.value);
+  const listKey = JSON.stringify(words.map((word) => word.toLowerCase()));
+  if (current && current.listKey !== listKey) {
+    clueRequest?.controller.abort();
+    clueRequest = undefined;
+    attemptedClueList = undefined;
+    clueMessage = '';
+  }
   const selected = ACTIVITIES.find(({ id }) => id === activity);
   const example = words.length === 0;
   const list = example ? EXAMPLE_WORDS : words;
   const title = titleInput.value.trim() || (example ? EXAMPLE_TITLE : 'My spelling words');
   const { pages, missingClues } = createWorksheet({ words: list, title, activity, seed, clues: example ? new Map() : clues, answerKey: answerInput.checked });
-  current = { pages, title, error, missingClues };
+  current = { pages, title, error, missingClues, listKey };
   const problem = error || (missingClues.length ? 'Complete the sentence clues to print or download this worksheet.' : '');
   wordInput.setAttribute('aria-invalid', String(Boolean(error)));
   byId('word-error').textContent = error;
@@ -345,6 +354,7 @@ function refresh() {
     const applicable = new Set(words.map((word) => word.toLowerCase()));
     sessionStorage.setItem(storageKey, JSON.stringify({
       words: wordInput.value, title: titleInput.value, activity, answerKey: answerInput.checked, seed,
+      attemptedClueList,
       clues: [...clues].filter(([key]) => applicable.has(key)),
     }));
   } catch {
