@@ -1,5 +1,6 @@
 import { ACTIVITIES, CLUE_LIMIT, EXAMPLE_TITLE, EXAMPLE_WORDS, LIMIT, blankSentence, builtInSentenceClue, createWorksheet, parseWords } from './worksheets.js';
 import { downloadPdf } from './pdf.js';
+import { GAME_BODY_WIDTH, layoutGame } from './game-layout.js';
 
 const byId = (id) => document.getElementById(id);
 const wordInput = byId('word-list');
@@ -65,23 +66,55 @@ for (const entry of ACTIVITIES) {
   activityOptions.append(label);
 }
 
+function gameNode(game, answerKey) {
+  const { marks, height } = layoutGame(game, answerKey);
+  const body = element('div', 'game-body');
+  body.style.aspectRatio = GAME_BODY_WIDTH + ' / ' + height;
+  for (const mark of marks) {
+    const node = element('span', 'game-' + mark.type, mark.value);
+    node.style.left = (mark.x / GAME_BODY_WIDTH * 100) + '%';
+    node.style.width = (mark.width / GAME_BODY_WIDTH * 100) + '%';
+    const top = mark.type === 'text' ? mark.y - mark.size * 0.83 : mark.y;
+    node.style.top = (top / height * 100) + '%';
+    if (mark.type === 'text') {
+      node.style.fontSize = (mark.size / GAME_BODY_WIDTH * 100) + 'cqw';
+      if (mark.bold) node.style.fontWeight = '700';
+      if (mark.center) node.style.textAlign = 'center';
+    } else {
+      node.setAttribute('aria-hidden', 'true');
+    }
+    if (mark.type === 'box') {
+      node.style.height = (mark.height / height * 100) + '%';
+      node.style.borderColor = mark.stroke;
+      if (mark.fill) node.style.background = mark.fill;
+    }
+    if (mark.color) node.style.color = mark.color;
+    body.append(node);
+  }
+  return body;
+}
+
 function sheetNode(page, index, total) {
   const sheet = element('article', page.sentencePage ? 'sheet sheet-sentences' : 'sheet');
-  sheet.setAttribute('aria-label', `${page.key ? 'Answer key' : page.activity}, page ${index + 1} of ${total}`);
+  if (page.game) sheet.classList.add('game-sheet');
+  const label = page.key ? 'Answer key' : page.reference ? 'Caller sheet' : page.activity;
+  sheet.setAttribute('aria-label', `${label}, page ${index + 1} of ${total}`);
   sheet.append(
     element('div', 'sheet-brand', page.key ? 'Spell & Play · Answer key' : 'Spell & Play'),
     element('h3', 'sheet-title', page.title),
     element('div', 'sheet-activity', page.activity),
   );
-  if (!page.key) {
+  if (!page.key && !page.reference) {
     const fields = element('div', 'sheet-fields');
     for (const name of ['Name', 'Date']) {
       const field = element('span', '', name);
       field.append(element('i'));
       fields.append(field);
     }
-    sheet.append(fields, element('p', 'sheet-instructions', page.directions));
+    sheet.append(fields);
   }
+  if (!page.key) sheet.append(element('p', 'sheet-instructions', page.directions));
+  if (page.game) sheet.append(gameNode(page.game, page.key));
   if (page.grid) {
     const grid = element('div', 'sheet-grid');
     grid.setAttribute('role', 'table');
@@ -148,7 +181,7 @@ function wordsWithoutClues() {
 
 async function generateSentenceClues() {
   const words = wordsWithoutClues();
-  if (!clueEditor || !words.length || clueRequest || attemptedClueList === current.listKey) return;
+  if (!sentenceEndpoint || !clueEditor || !words.length || clueRequest || attemptedClueList === current.listKey) return;
   const request = { controller: new AbortController() };
   clueRequest = request;
   attemptedClueList = current.listKey;
@@ -246,21 +279,21 @@ function setupClues(words, key) {
   settings.dataset.key = key;
 }
 
-function showSettings(words, selected, missingClues, example) {
+function showSettings(words, selected, missingClues, example, problem) {
   const key = JSON.stringify([selected.id, words, example]);
-  if (selected.id !== 'fillblank' || example) clueEditor = undefined;
-  settings.hidden = !selected.random && (selected.id !== 'fillblank' || example);
+  if (!selected.sentenceClues || example) clueEditor = undefined;
+  settings.hidden = Boolean(problem) || (!selected.random && (!selected.sentenceClues || example));
   if (settings.hidden) {
     settings.replaceChildren();
     settings.dataset.key = '';
     return;
   }
-  if (selected.id === 'fillblank') {
+  if (selected.sentenceClues) {
     if (settings.dataset.key !== key) setupClues(words, key);
     if (clueEditor) {
       const hint = attemptedClueList === current.listKey
         ? 'Open Edit sentence clues to complete the remaining clues.'
-        : 'Select the Fill in the blank tile to draft missing clues.';
+        : 'Select the ' + selected.name + ' tile to draft missing clues.';
       clueEditor.status.textContent = clueMessage || (wordsWithoutClues().length ? hint : '');
     }
     const status = byId('clue-status');
@@ -268,7 +301,8 @@ function showSettings(words, selected, missingClues, example) {
       ? `${missingClues.length} ${missingClues.length === 1 ? 'sentence needs' : 'sentences need'} a clue before exporting.`
       : 'All sentence clues are ready.';
   } else if (settings.dataset.key !== key) {
-    const shuffle = element('button', 'text-button', 'Shuffle worksheet');
+    const caption = selected.id === 'bingo' ? 'Shuffle cards' : selected.id === 'secretMessage' ? 'Shuffle codes' : 'Shuffle worksheet';
+    const shuffle = element('button', 'text-button', caption);
     shuffle.type = 'button';
     shuffle.addEventListener('click', () => { seed += 1; refresh(); });
     settings.replaceChildren(shuffle);
@@ -289,14 +323,15 @@ function refresh() {
   const example = words.length === 0;
   const list = example ? EXAMPLE_WORDS : words;
   const title = titleInput.value.trim() || (example ? EXAMPLE_TITLE : 'My spelling words');
-  const { pages, missingClues } = createWorksheet({ words: list, title, activity, seed, clues: example ? new Map() : clues, answerKey: answerInput.checked });
+  const { pages, missingClues, problem: gameProblem } = createWorksheet({ words: list, title, activity, seed, clues: example ? new Map() : clues, answerKey: answerInput.checked });
   current = { pages, title, error, missingClues, listKey };
-  const problem = error || (missingClues.length ? 'Complete the sentence clues to print or download this worksheet.' : '');
+  const problem = error || gameProblem || (missingClues.length ? 'Complete the sentence clues to print or download this worksheet.' : '');
   wordInput.setAttribute('aria-invalid', String(Boolean(error)));
   byId('word-error').textContent = error;
   byId('word-error').hidden = !error;
   byId('word-count').textContent = `${words.length} ${words.length === 1 ? 'word' : 'words'}`;
   byId('preview-label').textContent = example ? 'Example' : 'Live preview';
+  byId('paper-stage').hidden = pages.length === 0;
   byId('preview-meta').textContent = `US Letter · ${pages.length} ${pages.length === 1 ? 'page' : 'pages'}`;
   byId('paper-pages').replaceChildren(...pages.map((page, index) => sheetNode(page, index, pages.length)));
   answerInput.disabled = !selected.key;
@@ -304,7 +339,7 @@ function refresh() {
   printButton.disabled = downloadButton.disabled = busy || Boolean(problem);
   exportStatus.textContent = busy ? 'Preparing PDF…' : problem;
   exportStatus.hidden = !exportStatus.textContent;
-  showSettings(list, selected, missingClues, example);
+  showSettings(list, selected, missingClues, example, gameProblem);
   try {
     const applicable = new Set(words.map((word) => word.toLowerCase()));
     sessionStorage.setItem(storageKey, JSON.stringify({
@@ -325,11 +360,11 @@ activityOptions.addEventListener('change', (event) => {
   activity = event.target.value;
   byId('paper-stage').scrollTop = 0;
   refresh();
-  if (activity === 'fillblank') generateSentenceClues();
+  if (ACTIVITIES.find(({ id }) => id === activity).sentenceClues) generateSentenceClues();
 });
 activityOptions.addEventListener('click', (event) => {
   // A checked radio can be selected again without firing a change event.
-  if (activity === 'fillblank' && event.target.matches('input[name="activity"]:checked') && event.target.value === activity) {
+  if (event.target.matches('input[name="activity"]:checked') && event.target.value === activity) {
     generateSentenceClues();
   }
 });
@@ -366,15 +401,16 @@ const dialog = byId('info');
 const info = {
   help: `<p>Enter your spelling words, choose an activity, and check the preview. You can print the worksheet or download it as a US Letter PDF.</p>
     <details><summary>How do I make a new puzzle?</summary><p>Select Shuffle worksheet below Word search, Word scramble, or Missing letters. Your word list stays in place.</p></details>
-    <details><summary>How do sentence clues work?</summary><p>In Fill in the blank, each clue uses its spelling word once. The activity replaces it with a blank and adds a word bank. Sample words have ready-made clues.${sentenceEndpoint ? ' Select the Fill in the blank tile to draft missing clues. Open Edit sentence clues to revise them or write your own.' : ' Write your own sentence clues in the editor.'}</p></details>
+    <details><summary>How do sentence clues work?</summary><p>For Fill in the blank and Crossword, each clue uses its spelling word once. The activity replaces that word with a blank. Sample words have ready-made clues.${sentenceEndpoint ? ' Select an activity tile to draft missing clues. Open Edit sentence clues to revise them or write your own.' : ' Write your own sentence clues in the editor.'}</p></details>
     <details><summary>How do I give a spelling test?</summary><p>Print the student worksheet and read the words aloud from your list or the optional answer key.</p></details>
+    <details><summary>How do I play Spelling Bingo?</summary><p>Use at least four different words. Print the player cards and caller sheet, and use cards and a caller sheet from the same set.</p></details>
     <details><summary>Contact support</summary><form class="contact" action="https://formsubmit.co/b95316bed3a9cb060204f8b64e259d13" method="POST">
       <input name="_subject" type="hidden" value="Spell &amp; Play support message">
       <label>Your name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label>
       <label>Message<textarea name="message" rows="3" required></textarea></label><button class="button primary" type="submit">Send message</button></form></details>`,
   privacy: `<p>Your worksheet is built in your browser. The app keeps your draft in this tab’s session storage so it can survive a refresh. Downloads stay on your device.</p>
-    ${sentenceEndpoint ? '<p>When you select Fill in the blank, spelling words that need automatic clues are sent through Spell &amp; Play’s server to Cloudflare Workers AI.</p>' : ''}
-    <p>If you use the contact form, your message goes through FormSubmit to the site owner. The site requests fonts from Google. A spelling test uses your browser’s speech service when you choose to play a word aloud.</p>`,
+    ${sentenceEndpoint ? '<p>When you select Fill in the blank or Crossword, spelling words that need automatic clues are sent through Spell &amp; Play’s server to Cloudflare Workers AI.</p>' : ''}
+    <p>If you use the contact form, your message goes through FormSubmit to the site owner. The site requests fonts from Google.</p>`,
 };
 
 function openInfo(topic) {

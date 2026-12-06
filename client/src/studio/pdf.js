@@ -1,4 +1,5 @@
 import { sentenceLayout } from './sentence-layout.js';
+import { layoutGame } from './game-layout.js';
 
 const WIDTH = 612;
 const HEIGHT = 792;
@@ -69,13 +70,36 @@ function drawPage(page, index, total) {
   text(page.key ? `${page.activity} · Answer key` : 'Spell & Play', 44, 55, 13, { weight: 700, color: GRAY });
   text(page.title, 44, 92, 28, { weight: 700 });
   text(page.activity, 44, 118, 16, { weight: 700 });
-  let y = 143;
-  if (!page.key) {
+  let y = page.reference ? 115 : 143;
+  if (!page.key && !page.reference) {
     text('Name', 44, y);
     line(82, y + 3, 312);
     text('Date', 344, y);
     line(376, y + 3, 568);
-    if (!page.sentencePage) y = wrapped(page.directions, 44, y + 29, 12, 524) + 11;
+  }
+  if (!page.key && !page.sentencePage) y = wrapped(page.directions, 44, y + 29, 12, 524) + 11;
+
+  if (page.game) {
+    const { marks } = layoutGame(page.game, page.key);
+    for (const mark of marks) {
+      const x = 44 + mark.x;
+      const top = y + mark.y;
+      if (mark.type === 'text') {
+        text(mark.value, mark.center ? x + mark.width / 2 : x, top, mark.size, {
+          align: mark.center ? 'center' : 'left', weight: mark.bold ? 700 : 400, color: mark.color, maxWidth: mark.width,
+        });
+      } else if (mark.type === 'rule') {
+        line(x, top, x + mark.width, mark.color);
+      } else {
+        if (mark.fill) {
+          context.fillStyle = mark.fill;
+          context.fillRect(x, top, mark.width, mark.height);
+        }
+        context.lineWidth = 0.7;
+        context.strokeStyle = mark.stroke;
+        context.strokeRect(x, top, mark.width, mark.height);
+      }
+    }
   }
 
   if (page.grid) {

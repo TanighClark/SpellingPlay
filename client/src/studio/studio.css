@@ -135,6 +135,13 @@ nav a:hover, .footer a:hover { text-decoration: underline; }
 .grid-row { display: contents; }
 .sheet-grid span { display: grid; place-items: center; aspect-ratio: 1; }
 .sheet-grid .marked { background: #ddd4ef; }
+.game-body { position: relative; container-type: inline-size; flex: none; margin-bottom: 8px; }
+.game-sheet .sheet-activity + .sheet-instructions { margin-top: 11px; }
+.game-sheet .sheet-activity + .game-body { margin-top: 12px; }
+.game-body > span { position: absolute; }
+.game-text { font: 400 1em/1 Arial, sans-serif; white-space: nowrap; }
+.game-box { border: 0.7px solid; }
+.game-rule { border-top: 0.7px solid currentColor; }
 .sheet-bank { font-size: clamp(0.7rem, 3.55cqi, 0.87rem); line-height: 1.4; display: grid; gap: 3px; margin: 4px 0 9px; }
 .sheet-bank strong { color: #514465; }
 .sheet-bank ul { display: flex; flex-wrap: wrap; list-style: none; gap: 3px 10px; padding: 0; margin: 0; }
@@ -176,10 +183,13 @@ dialog::backdrop { background: #102a2588; }
   .hero-art { display: grid; position: absolute; inset: 50% 34px auto auto; width: 300px; height: 230px; place-items: center; color: var(--ink); transform: translateY(-50%) scale(0.47); transform-origin: right center; }
 }
 
-@media screen and (min-width: 1450px) {
-  .workspace { gap: 24px; }
+@media screen and (min-width: 1320px) {
   .activities { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .choice { min-height: 66px; }
+}
+
+@media screen and (min-width: 1450px) {
+  .workspace { gap: 24px; }
 }
 
 @media screen and (min-width: 1650px) {

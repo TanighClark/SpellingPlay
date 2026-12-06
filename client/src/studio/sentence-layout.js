@@ -13,7 +13,7 @@ export const sentenceLayout = {
 };
 
 let measurementContext;
-function measureForPdf(text, size) {
+export function measureForPdf(text, size) {
   if (typeof document === 'undefined') return Array.from(text).length * size;
   measurementContext ??= document.createElement('canvas').getContext('2d');
   if (!measurementContext) return Array.from(text).length * size;
@@ -21,7 +21,7 @@ function measureForPdf(text, size) {
   return measurementContext.measureText(text).width;
 }
 
-function wrapSentence(text, fits) {
+export function wrapSentence(text, fits) {
   const lines = [];
   let line = '';
   for (const word of text.trim().split(/\s+/)) {

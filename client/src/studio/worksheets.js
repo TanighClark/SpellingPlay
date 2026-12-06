@@ -1,4 +1,5 @@
 import { paginateSentences } from './sentence-layout.js';
+import { GAME_ACTIVITIES, createGame } from './games.js';
 
 export const LIMIT = 40;
 export const WORD_LIMIT = 22;
@@ -22,11 +23,12 @@ export const ACTIVITIES = [
   { id: 'wordsearch', name: 'Word search', detail: 'Find words in a grid', icon: '▦', color: 'mint', directions: 'Find and circle each word in the grid. Look across, down, and diagonally.', key: true, random: true },
   { id: 'scrambleWords', name: 'Word scramble', detail: 'Put letters back in order', icon: '⇄', color: 'lilac', directions: 'Unscramble the letters to make a spelling word. Write it on the line.', key: true, random: true },
   { id: 'fillingInLetters', name: 'Missing letters', detail: 'Fill in the letters', icon: 'A_', color: 'peach', directions: 'Write the missing letters to complete each spelling word.', key: true, random: true },
-  { id: 'fillblank', name: 'Fill in the blank', detail: 'Complete each sentence', icon: '…', color: 'yellow', directions: 'Use the word bank to complete each sentence.', key: true },
+  { id: 'fillblank', name: 'Fill in the blank', detail: 'Complete each sentence', sentenceClues: true, icon: '…', color: 'yellow', directions: 'Use the word bank to complete each sentence.', key: true },
   { id: 'writeSentence', name: 'Write a sentence', detail: 'Use each word in context', icon: '✎', color: 'pink', directions: 'Write a sentence using each spelling word.' },
   { id: 'writingFourTimes', name: 'Write it four times', detail: 'Practice writing each word', icon: '4×', color: 'blue', directions: 'Write each spelling word four times.' },
   { id: 'spellingTest', name: 'Spelling test', detail: 'Listen and spell', icon: '✓', color: 'mint', directions: 'Listen to each word as it is read aloud. Write it on the matching line.', key: true },
-  { id: 'alphabeticalOrder', name: 'Alphabetical order', detail: 'Sort your words from A to Z', icon: 'Az', color: 'lilac', directions: 'Write the words in alphabetical order, starting with the word that comes first.', key: true },
+  { id: 'alphabeticalOrder', name: 'Alphabetical order', detail: 'Sort words from A to Z', icon: 'Az', color: 'lilac', directions: 'Write the words in alphabetical order, starting with the word that comes first.', key: true },
+  ...GAME_ACTIVITIES,
 ];
 
 export function parseWords(text) {
@@ -145,6 +147,18 @@ export function createWorksheet({ words, title, activity, seed = 0, clues = new 
   const pages = [];
   const answers = [];
   const page = (body, key = false) => ({ title, activity: settings.name, directions: key ? '' : settings.directions, key, ...body });
+
+  if (GAME_ACTIVITIES.includes(settings)) {
+    const crosswordClues = new Map();
+    if (activity === 'crossword') {
+      for (const word of words) {
+        const sentence = clues.get(word.toLowerCase()) ?? builtInSentenceClue(word) ?? '';
+        crosswordClues.set(word, blankSentence(sentence, word));
+      }
+    }
+    const missingClues = [...crosswordClues].filter(([, clue]) => !clue).map(([word]) => word);
+    return { missingClues, ...createGame({ activity, words, random, shuffled: shuffle, groups, page, answerKey, crosswordClues }) };
+  }
 
   if (activity === 'wordsearch') {
     for (const bank of groups(words, 12)) {
