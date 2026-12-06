@@ -1,3 +1,5 @@
+import { sentenceLayout } from './sentence-layout.js';
+
 const WIDTH = 612;
 const HEIGHT = 792;
 const SCALE = 2;
@@ -31,6 +33,10 @@ function drawPage(page, index, total) {
     context.stroke();
   }
 
+  function paintLines(lines, x, y, size, gap, width) {
+    lines.forEach((item, i) => text(item, x, y + i * (size + gap), size, { maxWidth: width }));
+  }
+
   function wrapped(value, x, y, size, width) {
     context.font = `400 ${size}px Arial, sans-serif`;
     const lines = [];
@@ -45,8 +51,19 @@ function drawPage(page, index, total) {
       }
     }
     lines.push(current);
-    lines.forEach((item, i) => text(item, x, y + i * (size + 4), size, { maxWidth: width }));
+    paintLines(lines, x, y, size, 4, width);
     return y + lines.length * (size + 4);
+  }
+
+  function drawSentences({ directionLines, bankLines, bankY }) {
+    const { left, right, rowLeft, directionsY, smallSize, rowSize, lineGap, bankLabelOffset } = sentenceLayout;
+    paintLines(directionLines, left, directionsY, smallSize, lineGap, right - left);
+    text('Word bank', left, bankY, smallSize, { weight: 700 });
+    paintLines(bankLines, left, bankY + bankLabelOffset, smallSize, lineGap, right - left);
+    for (const row of page.rows) {
+      text(`${row.number}.`, left, row.baseline, smallSize, { color: GRAY });
+      paintLines(row.wrappedLines, rowLeft, row.baseline, rowSize, lineGap, right - rowLeft);
+    }
   }
 
   text(page.key ? `${page.activity} · Answer key` : 'Spell & Play', 44, 55, 13, { weight: 700, color: GRAY });
@@ -58,7 +75,7 @@ function drawPage(page, index, total) {
     line(82, y + 3, 312);
     text('Date', 344, y);
     line(376, y + 3, 568);
-    y = wrapped(page.directions, 44, y + 29, 12, 524) + 11;
+    if (!page.sentencePage) y = wrapped(page.directions, 44, y + 29, 12, 524) + 11;
   }
 
   if (page.grid) {
@@ -79,7 +96,7 @@ function drawPage(page, index, total) {
     y += size + 33;
   }
 
-  if (page.bank?.length) {
+  if (page.bank?.length && !page.sentencePage) {
     text('Word bank', 44, y, 12, { weight: 700 });
     y = wrapped(page.bank.join('   ·   '), 44, y + 20, 12, 524) + 11;
     // The alphabetical worksheet can include a full 40-word bank on each page.
@@ -87,7 +104,9 @@ function drawPage(page, index, total) {
     y = Math.min(y, 485);
   }
 
-  if (page.rows) {
+  if (page.sentencePage) {
+    drawSentences(page.sentencePage);
+  } else if (page.rows) {
     const spacing = Math.min(page.key ? 24 : 37, (740 - y) / page.rows.length);
     for (const row of page.rows) {
       text(`${row.number}.`, 44, y, 12, { color: GRAY });
@@ -104,11 +123,9 @@ function drawPage(page, index, total) {
         text(row.text, 73, y, 13, { weight: 700, maxWidth: 228 });
         line(row.text ? 316 : 73, y + 3, 568);
         y += spacing;
-      } else if (page.key) {
+      } else {
         text(row.text, 73, y, 13, { weight: 700 });
         y += spacing;
-      } else {
-        y = wrapped(row.text, 73, y, 13, 495) + 25;
       }
     }
   }

@@ -230,5 +230,8 @@ dialog::backdrop { background: #102a2588; }
   .sheet-grid { width: 365px; break-inside: avoid; }
   .sheet-grid .marked { background: white; outline: 1px solid #514465; outline-offset: -2px; }
   .sheet-rows li { padding-block: 6px; }
+  .sheet-sentences .sheet-rows { padding-left: 29pt; font: 400 13pt/17pt Arial, sans-serif; }
+  .sheet-sentences .sheet-rows li { padding-block: 6pt; break-inside: avoid; }
+  .sheet-sentences .sentence-line { display: block; }
   .row-wide { gap: 9px; }
 }

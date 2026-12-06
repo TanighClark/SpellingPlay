@@ -60,7 +60,7 @@ for (const entry of ACTIVITIES) {
 }
 
 function sheetNode(page, index, total) {
-  const sheet = element('article', 'sheet');
+  const sheet = element('article', page.sentencePage ? 'sheet sheet-sentences' : 'sheet');
   sheet.setAttribute('aria-label', `${page.key ? 'Answer key' : page.activity}, page ${index + 1} of ${total}`);
   sheet.append(
     element('div', 'sheet-brand', page.key ? 'Spell & Play · Answer key' : 'Spell & Play'),
@@ -109,7 +109,16 @@ function sheetNode(page, index, total) {
     for (const row of page.rows) {
       const item = element('li');
       const content = element('div', row.lines === 2 ? 'row-content row-wide' : 'row-content');
-      if (row.text) content.append(element('span', '', row.text));
+      if (row.wrappedLines) {
+        const sentence = element('span');
+        row.wrappedLines.forEach((line, index) => {
+          if (index) sentence.append(' ');
+          sentence.append(element('span', 'sentence-line', line));
+        });
+        content.append(sentence);
+      } else if (row.text) {
+        content.append(element('span', '', row.text));
+      }
       for (let i = 0; i < row.lines; i += 1) {
         const line = element('span', 'writing-line');
         line.setAttribute('aria-hidden', 'true');

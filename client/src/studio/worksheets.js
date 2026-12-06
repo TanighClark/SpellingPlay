@@ -1,3 +1,5 @@
+import { paginateSentences } from './sentence-layout.js';
+
 export const LIMIT = 40;
 export const WORD_LIMIT = 22;
 export const EXAMPLE_TITLE = 'Around the pond';
@@ -169,11 +171,12 @@ export function createWorksheet({ words, title, activity, seed = 0, clues = new 
       default: return row;
     }
   });
-  const perPage = { writeSentence: 7, writingFourTimes: 10, fillblank: 5, alphabeticalOrder: 12 }[activity] ?? 15;
-  const alphabeticalBank = activity === 'alphabeticalOrder' ? shuffle(words, random) : [];
-  for (const section of groups(rows, perPage)) {
-    const bank = activity === 'fillblank' ? shuffle(section.map((row) => row.answer), random) : alphabeticalBank;
-    pages.push(page({ rows: section, bank }));
+  if (activity === 'fillblank') {
+    for (const section of paginateSentences(rows, shuffle(words, random), settings.directions)) pages.push(page(section));
+  } else {
+    const perPage = { writeSentence: 7, writingFourTimes: 10, alphabeticalOrder: 12 }[activity] ?? 15;
+    const bank = activity === 'alphabeticalOrder' ? shuffle(words, random) : [];
+    for (const section of groups(rows, perPage)) pages.push(page({ rows: section, bank }));
   }
   if (answerKey && settings.key) {
     for (const section of groups(rows, 22)) {
