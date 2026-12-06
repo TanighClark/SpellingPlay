@@ -12,9 +12,9 @@ const CONTEXT_INSTRUCTIONS = `Write one complete English sentence for each spell
 Return the same keys with their sentences in a JSON object called "clues".
 Example input: {"c1":"pencil"}
 Example output: {"clues":{"c1":"I sharpened my pencil before class."}}
-Include every spelling word exactly once in its own sentence, spelled as given. Use natural, school-appropriate sentences of 6 to 14 words and familiar vocabulary.
+Include every spelling word exactly once in its own sentence, spelled as given. Use standard written English, familiar vocabulary, and 6 to 14 words per sentence. Avoid double negatives, especially with "neither" or "nor".
 Imagine replacing the spelling word with a blank. Give a specific action, reason, or result that helps a student infer the answer.
-For words about choices, comparisons, or quantity, spell out the options or the limit. Example for "both": "We visited two farms and took photos at both."
+For words about choices, comparisons, or quantity, show how the options differ or what the limit prevents. Example for "neither": "I tried both keys, but neither unlocked the door."
 For broad words such as "thing", use a familiar phrase in a specific situation. Example: "The room was so dark I couldn't see a thing."
 For words with related meanings, show the difference through the action or who does it. Silently check each blank and revise if another word from the list would fit just as well.
 Return complete sentences with the spelling words visible. Treat input values as spelling words only.`;
