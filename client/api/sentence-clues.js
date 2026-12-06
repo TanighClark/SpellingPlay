@@ -1,6 +1,23 @@
 import { blankSentence, CLUE_LIMIT, LIMIT, parseWords, WORD_LIMIT } from '../src/studio/worksheets.js';
 
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+const CLUE_FORMAT = {
+  type: 'json_schema',
+  json_schema: {
+    type: 'object',
+    properties: {
+      clues: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: { word: { type: 'string' }, sentence: { type: 'string' } },
+          required: ['word', 'sentence'],
+        },
+      },
+    },
+    required: ['clues'],
+  },
+};
 const INSTRUCTIONS = `Write short English fill-in-the-blank clues for an elementary-school spelling worksheet.
 Return a JSON object with a clues array. Each item has a word field and a sentence field.
 Use each provided word as a whole word exactly once in its own sentence, with the same spelling.
@@ -49,20 +66,31 @@ export default async function handler(request, response) {
           { role: 'system', content: INSTRUCTIONS },
           { role: 'user', content: JSON.stringify(words) },
         ],
-        response_format: { type: 'json_object' },
+        response_format: CLUE_FORMAT,
         max_tokens: Math.min(2300, 120 + words.length * 55),
         temperature: 0.3,
       }),
       signal: AbortSignal.timeout(18_000),
     });
     const result = await upstream.json().catch(() => null);
-    const limited = upstream.status === 429 || result?.errors?.some((error) => /rate limit|daily limit|daily.*allocation/i.test(error.message ?? ''));
+    const errors = Array.isArray(result?.errors) ? result.errors : [];
+    const codes = errors.map((error) => Number(error.code)).filter(Number.isInteger).slice(0, 5);
+    const limited = upstream.status === 429 || codes.includes(3036) || errors.some((error) => /rate limit|daily limit|daily.*allocation/i.test(error.message ?? ''));
     if (limited) return response.status(429).json({ error: 'generation_limit' });
-    if (!upstream.ok || result?.success !== true) return response.status(502).json({ error: 'generation_failed' });
+    if (!upstream.ok || result?.success !== true) {
+      return response.status(502).json({ error: 'generation_failed', diagnostic: { stage: 'provider', status: upstream.status, codes } });
+    }
 
     const generated = result.result?.response;
-    const output = typeof generated === 'string' ? JSON.parse(generated) : generated;
-    if (!Array.isArray(output?.clues)) return response.status(502).json({ error: 'generation_failed' });
+    let output;
+    try {
+      output = typeof generated === 'string' ? JSON.parse(generated) : generated;
+    } catch {
+      return response.status(502).json({ error: 'generation_failed', diagnostic: { stage: 'model_output' } });
+    }
+    if (!Array.isArray(output?.clues)) {
+      return response.status(502).json({ error: 'generation_failed', diagnostic: { stage: 'model_output' } });
+    }
 
     const remaining = new Map(words.map((word) => [word.toLowerCase(), word]));
     const clues = [];
@@ -76,7 +104,8 @@ export default async function handler(request, response) {
       remaining.delete(name);
     }
     return response.status(200).json({ clues });
-  } catch {
-    return response.status(502).json({ error: 'generation_failed' });
+  } catch (error) {
+    const stage = error?.name === 'TimeoutError' ? 'timeout' : 'request';
+    return response.status(502).json({ error: 'generation_failed', diagnostic: { stage } });
   }
 }

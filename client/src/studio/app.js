@@ -161,6 +161,7 @@ async function generateSentenceClues(key, inputs, status) {
     });
     const data = await response.json();
     if (clueRequest !== request) return;
+    if (!response.ok && data.diagnostic) console.warn('Sentence service diagnostic', data.diagnostic);
     if (data.error === 'not_configured') {
       message = 'Automatic sentence generation is unavailable. You can enter your clues below.';
     } else if (data.error === 'generation_limit') {
