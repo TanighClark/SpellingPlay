@@ -29,7 +29,7 @@
   <main class="shell">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title">Spelling practice,<br><em>made playful.</em></h1>
+        <h1 id="hero-title">Spelling practice, <em>made playful.</em></h1>
         <p>Turn your weekly word list into printable activities for home or the classroom.</p>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -45,8 +45,8 @@
     </section>
 
     <div id="builder" class="workspace" tabindex="-1">
-      <div class="controls">
-        <section class="card words-card" aria-labelledby="words-heading">
+      <div class="card controls">
+        <section class="words-card" aria-labelledby="words-heading">
           <div class="card-intro"><span class="section-icon words-icon" aria-hidden="true">Aa</span><div><h2 id="words-heading">Your word list</h2><p>Paste a list or type your own spelling words.</p></div></div>
           <div class="fields">
             <label for="list-title">Worksheet title <span>(optional)</span></label>
@@ -58,7 +58,7 @@
           </div>
         </section>
 
-        <section class="card activity-card" aria-labelledby="activity-heading">
+        <section class="activity-card" aria-labelledby="activity-heading">
           <div class="card-intro"><span class="section-icon activity-icon" aria-hidden="true">✦</span><div><h2 id="activity-heading">Choose an activity</h2><p>See each activity in the live preview.</p></div></div>
           <fieldset id="activity-options" class="activities"><legend class="sr-only">Worksheet activity</legend></fieldset>
           <div id="activity-settings" class="activity-settings" hidden></div>
@@ -67,12 +67,12 @@
 
       <section class="card preview-card" id="preview" aria-labelledby="preview-heading">
         <div class="preview-head"><div class="card-intro"><span class="section-icon preview-icon" aria-hidden="true">▤</span><div><h2 id="preview-heading">Worksheet preview</h2><p id="preview-meta">US Letter · 8.5 × 11 in</p></div></div><span class="preview-label" id="preview-label">Example</span></div>
-        <div id="paper-stage" class="paper-stage"><div id="paper-pages"></div></div>
         <div class="preview-actions">
           <label class="check"><input id="answer-key" type="checkbox"> Include answer key</label>
           <div class="action-buttons"><button class="button secondary" id="print" type="button">Print</button><button class="button primary" id="download" type="button">Download PDF</button></div>
           <p role="status" id="export-status" class="export-status" hidden></p>
         </div>
+        <div id="paper-stage" class="paper-stage" role="region" aria-label="Worksheet pages" tabindex="0"><div id="paper-pages"></div></div>
       </section>
     </div>
   </main>
