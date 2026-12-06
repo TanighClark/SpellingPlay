@@ -116,7 +116,6 @@ nav a:hover, .footer a:hover { text-decoration: underline; }
 .settings-note { font-size: 0.87rem; color: var(--quiet); margin: 7px 0; }
 .clue-label { display: grid; gap: 4px; margin-top: 9px; font-size: 0.88rem; font-weight: 700; }
 .clue-input { font-weight: 400; }
-.settings-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 9px; }
 
 .preview-card { display: flex; flex-direction: column; overflow: hidden; }
 .preview-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 17px 18px 12px; }

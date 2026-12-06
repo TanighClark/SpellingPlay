@@ -17,8 +17,6 @@ let activity = ACTIVITIES[0].id;
 let seed = 0;
 let busy = false;
 let current;
-let readerIndex = -1;
-let readerSource = '';
 let clueRequest;
 let clueEditor;
 let attemptedClueList;
@@ -248,50 +246,10 @@ function setupClues(words, key) {
   settings.dataset.key = key;
 }
 
-function setupReader(words, key) {
-  const note = element('p', 'settings-note', 'Read the words aloud yourself or play them one at a time.');
-  settings.replaceChildren(note);
-  if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
-    const actions = element('div', 'settings-actions');
-    const next = element('button', 'button secondary', 'Read first word');
-    const replay = element('button', 'button secondary', 'Repeat word');
-    next.type = replay.type = 'button';
-    replay.disabled = true;
-    const progress = element('span', 'settings-note');
-    progress.setAttribute('role', 'status');
-    const speak = () => {
-      speechSynthesis.cancel();
-      const word = new SpeechSynthesisUtterance(words[readerIndex]);
-      word.lang = 'en-US';
-      word.rate = 0.8;
-      word.onerror = (event) => {
-        if (!['canceled', 'interrupted'].includes(event.error)) progress.textContent = 'Audio is unavailable in this browser.';
-      };
-      speechSynthesis.speak(word);
-      progress.textContent = `Word ${readerIndex + 1} of ${words.length}`;
-    };
-    next.addEventListener('click', () => {
-      readerIndex = (readerIndex + 1) % words.length;
-      next.textContent = readerIndex === words.length - 1 ? 'Start over' : 'Read next word';
-      replay.disabled = false;
-      speak();
-    });
-    replay.addEventListener('click', speak);
-    actions.append(next, replay, progress);
-    settings.append(actions);
-  }
-  settings.dataset.key = key;
-}
-
 function showSettings(words, selected, missingClues, example) {
   const key = JSON.stringify([selected.id, words, example]);
-  if (readerSource && readerSource !== key) {
-    window.speechSynthesis?.cancel();
-    readerSource = '';
-    readerIndex = -1;
-  }
   if (selected.id !== 'fillblank' || example) clueEditor = undefined;
-  settings.hidden = !selected.random && selected.id !== 'spellingTest' && (selected.id !== 'fillblank' || example);
+  settings.hidden = !selected.random && (selected.id !== 'fillblank' || example);
   if (settings.hidden) {
     settings.replaceChildren();
     settings.dataset.key = '';
@@ -309,9 +267,6 @@ function showSettings(words, selected, missingClues, example) {
     status.textContent = missingClues.length
       ? `${missingClues.length} ${missingClues.length === 1 ? 'sentence needs' : 'sentences need'} a clue before exporting.`
       : 'All sentence clues are ready.';
-  } else if (selected.id === 'spellingTest') {
-    if (settings.dataset.key !== key) setupReader(words, key);
-    readerSource = key;
   } else if (settings.dataset.key !== key) {
     const shuffle = element('button', 'text-button', 'Shuffle worksheet');
     shuffle.type = 'button';
@@ -412,7 +367,7 @@ const info = {
   help: `<p>Enter your spelling words, choose an activity, and check the preview. You can print the worksheet or download it as a US Letter PDF.</p>
     <details><summary>How do I make a new puzzle?</summary><p>Select Shuffle worksheet below Word search, Word scramble, or Missing letters. Your word list stays in place.</p></details>
     <details><summary>How do sentence clues work?</summary><p>In Fill in the blank, each clue uses its spelling word once. The activity replaces it with a blank and adds a word bank. Sample words have ready-made clues.${sentenceEndpoint ? ' Select the Fill in the blank tile to draft missing clues. Open Edit sentence clues to revise them or write your own.' : ' Write your own sentence clues in the editor.'}</p></details>
-    <details><summary>How do I give a spelling test?</summary><p>Print the student page and read the words from your list or the answer key. On supported browsers, select Read first word to play the list one word at a time.</p></details>
+    <details><summary>How do I give a spelling test?</summary><p>Print the student worksheet and read the words aloud from your list or the optional answer key.</p></details>
     <details><summary>Contact support</summary><form class="contact" action="https://formsubmit.co/b95316bed3a9cb060204f8b64e259d13" method="POST">
       <input name="_subject" type="hidden" value="Spell &amp; Play support message">
       <label>Your name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label>

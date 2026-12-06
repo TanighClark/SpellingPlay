@@ -1,6 +1,6 @@
 # Spell & Play
 
-Spell & Play turns a spelling list into printable activities for home and the classroom. The worksheet builder updates the preview as you type and can print or download US Letter PDFs with optional answer keys.
+Spell & Play helps parents and educators turn spelling lists into paper activities for home and the classroom. Design every game so children can play it on the printed pages. The worksheet builder updates the preview as you type and can print or download US Letter PDFs with optional answer keys.
 
 ## Run the builder
 
