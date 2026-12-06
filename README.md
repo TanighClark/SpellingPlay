@@ -15,7 +15,7 @@ Open the local URL printed by Vite. For a production build, run `npm --prefix cl
 
 Enter up to 40 words and choose an activity. The example list is available in the builder. Word searches, scrambles, and missing-letter worksheets can be shuffled. Select **Fill in the blank** to draft missing sentence clues. The builder requests clues once per word list, and list changes allow a new request for any missing clues. Open **Edit sentence clues** to revise them or write your own. The example list comes with ready-made clues. A spelling test can play words using the browser’s speech service when available.
 
-The printable games are Spelling Bingo, Roll & Spell, Secret Message, and Crossword. Bingo makes four player cards and a caller sheet per set. Roll & Spell uses a regular six-sided die. Secret Message and Crossword can include answer pages. Crossword shares the editable sentence clues with Fill in the blank.
+The printable games are Spelling Bingo, Roll & Spell, Secret Message, and Crossword. Bingo makes four player cards and a caller sheet per set. Roll & Spell uses a regular six-sided die. Secret Message and Crossword can include answer pages. Each Crossword page includes a word bank for that grid. Crossword shares the editable sentence clues with Fill in the blank.
 
 Worksheet generation runs in the browser. The current draft is kept in session storage, and the Print option uses the browser’s print layout. The Download PDF option produces an image-based PDF. Use the Print option to save a PDF with selectable text in a supported browser.
 

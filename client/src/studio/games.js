@@ -11,6 +11,10 @@ const MESSAGES = ['KEEP GOING', 'NICE WORK', 'WORD POWER', 'YOU DID IT'];
 const CROSSWORD_WIDTH = 22;
 const CROSSWORD_HEIGHT = 15;
 
+function lowercaseCharacters(value) {
+  return value.toLowerCase().normalize('NFC').match(/\p{L}\p{M}*|./gu) ?? [];
+}
+
 function bingoPages(words, random, shuffled, page) {
   if (words.length < 4) return { pages: [], problem: 'Add at least 4 different spelling words to make Bingo cards.' };
 
@@ -64,14 +68,14 @@ function secretPages(words, random, shuffled, page, answerKey) {
     const symbols = new Set(message.replaceAll(' ', '').toLowerCase());
     const start = offset;
     while (offset < words.length && offset - start < 8) {
-      const letters = Array.from(words[offset], (letter) => letter.toLowerCase()).filter((letter) => /\p{L}/u.test(letter));
+      const letters = lowercaseCharacters(words[offset]).filter((letter) => /\p{L}/u.test(letter));
       if (new Set([...symbols, ...letters]).size > 44) break;
       for (const letter of letters) symbols.add(letter);
       offset += 1;
     }
     const key = shuffled([...symbols], random);
     const codes = new Map(key.map((letter, index) => [letter, index + 1]));
-    const encode = (value) => Array.from(value, (letter) => codes.get(letter.toLowerCase()) ?? (letter === ' ' ? '/' : letter)).join(' ');
+    const encode = (value) => lowercaseCharacters(value).map((letter) => codes.get(letter) ?? (letter === ' ' ? '/' : letter)).join(' ');
     const list = words.slice(start, offset).map((word, index) => ({ number: start + index + 1, word, code: encode(word) }));
     const game = { type: 'secretMessage', key, list, message, messageCode: encode(message) };
     pages.push(page({
@@ -88,7 +92,7 @@ function makeCrossword(words, start = 0) {
   const entries = [];
   const directions = { across: [0, 1], down: [1, 0] };
   const at = (row, col) => cells.get([row, col].join(','));
-  const sorted = words.map((word) => ({ word, letters: Array.from(word, (char) => char.toLowerCase()) }))
+  const sorted = words.map((word) => ({ word, letters: lowercaseCharacters(word) }))
     .sort((a, b) => b.letters.length - a.letters.length);
 
   function fit(letters, row, col, direction) {
@@ -186,8 +190,9 @@ function crosswordPages(words, crosswordClues, page, answerKey) {
       const row = puzzle.height + index * 2 + 1;
       const number = puzzle.entries.at(-1).number + 1;
       puzzle.entries.push({ word, number, direction: 'across' });
-      puzzle.cells.push(...Array.from(word, (letter, col) => ({ row, col, letter: letter.toLowerCase(), number: col === 0 ? number : undefined })));
-      puzzle.width = Math.max(puzzle.width, Array.from(word).length);
+      const letters = lowercaseCharacters(word);
+      puzzle.cells.push(...letters.map((letter, col) => ({ row, col, letter, number: col === 0 ? number : undefined })));
+      puzzle.width = Math.max(puzzle.width, letters.length);
     }
     return {
       type: 'crossword',
@@ -210,7 +215,7 @@ function crosswordPages(words, crosswordClues, page, answerKey) {
       game = crosswordGame(words.slice(offset, offset + count));
     }
     offset += count;
-    pages.push(page({ directions: 'Use the clues to fill in the numbered boxes. Leave any printed hyphens and apostrophes in place.', game }));
+    pages.push(page({ directions: 'Use the word bank and numbered clues to fill the grid. Leave any printed hyphens and apostrophes in place.', game }));
     if (answerKey) answers.push(page({ game }, true));
   }
   return { pages: [...pages, ...answers] };

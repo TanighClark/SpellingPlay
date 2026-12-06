@@ -6,6 +6,24 @@ const RULE = '#928c98';
 const CELL = '#423f49';
 const LIGHT = '#efedf1';
 
+function crosswordBankLines(entries) {
+  const words = entries.map(({ word }) => word)
+    .sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    const next = line ? line + ' · ' + word : word;
+    if (line && measureForPdf(next, 13) > GAME_BODY_WIDTH) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  lines.push(line);
+  return lines;
+}
+
 export function measureCrossword(game, answerKey = false) {
   const groups = [];
   let clueHeight = 0;
@@ -20,8 +38,10 @@ export function measureCrossword(game, answerKey = false) {
     clueHeight += 21 + clues.reduce((height, clue) => height + 14 * clue.lines.length + 5, 0);
   }
 
-  const size = Math.min(34, GAME_BODY_WIDTH / game.width, Math.min(246, 491 - clueHeight) / game.height);
-  return { groups, size };
+  const bankLines = answerKey ? [] : crosswordBankLines(game.entries);
+  const bankHeight = bankLines.length ? 33 + (bankLines.length - 1) * 16 + 12 : 0;
+  const size = Math.min(34, GAME_BODY_WIDTH / game.width, Math.min(246, 491 - clueHeight - bankHeight) / game.height);
+  return { groups, size, bankLines, bankHeight };
 }
 
 export function layoutGame(game, answerKey) {
@@ -56,7 +76,7 @@ export function layoutGame(game, answerKey) {
         const x = 40 + (cell % size) * width;
         const top = y + 34 + Math.floor(cell / size) * height;
         box(x, top, width, height, word ? {} : { fill: LIGHT });
-        text(word || 'FREE', x + 6, top + 33, word ? 16 : 13, { width: width - 12, bold: true, center: true });
+        text(word || 'FREE SPACE', x + 6, top + 33, word ? 16 : 13, { width: width - 12, bold: true, center: true });
       }
     }
     return 425;
@@ -131,11 +151,15 @@ export function layoutGame(game, answerKey) {
   }
 
   function crossword() {
-    const { groups, size } = measureCrossword(game, answerKey);
+    const { groups, size, bankLines, bankHeight } = measureCrossword(game, answerKey);
+    if (bankLines.length) {
+      heading('Word bank', 15);
+      bankLines.forEach((line, index) => text(line, 0, 33 + index * 16, 13));
+    }
     const left = (GAME_BODY_WIDTH - game.width * size) / 2;
     for (const cell of game.cells) {
       const x = left + cell.col * size;
-      const y = 2 + cell.row * size;
+      const y = bankHeight + 2 + cell.row * size;
       const numberSize = Math.min(9, size * 0.34);
       box(x, y, size, size);
       if (cell.number) text(String(cell.number), x + 1.5, y + numberSize, numberSize, { width: size - 2 });
@@ -143,7 +167,7 @@ export function layoutGame(game, answerKey) {
         text(cell.letter, x + 1, y + size * 0.77, size * 0.48, { width: size - 2, center: true, bold: true });
       }
     }
-    let y = game.height * size + 22;
+    let y = bankHeight + game.height * size + 22;
     for (const { direction, clues } of groups) {
       heading(direction === 'across' ? 'Across' : 'Down', y);
       y += 19;
