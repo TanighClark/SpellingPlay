@@ -13,9 +13,10 @@ Return the same keys with their sentences in a JSON object called "clues".
 Example input: {"c1":"pencil"}
 Example output: {"clues":{"c1":"I sharpened my pencil before class."}}
 Include every spelling word exactly once in its own sentence, spelled as given. Use natural, school-appropriate sentences of 6 to 14 words and familiar vocabulary.
-Imagine replacing the spelling word with a blank. Give the student a useful hint about which word belongs there.
-Use a concrete action, detail, or result to show the meaning. For a word that expresses a comparison, number, or relationship, make that relationship clear in the sentence.
-Revise vague sentences that could fit many words. If another spelling word from the input fits just as well, add a detail that distinguishes the answer.
+Imagine replacing the spelling word with a blank. Give a specific action, reason, or result that helps a student infer the answer.
+For words about choices, comparisons, or quantity, spell out the options or the limit. Example for "both": "We visited two farms and took photos at both."
+For broad words such as "thing", use a familiar phrase in a specific situation. Example: "The room was so dark I couldn't see a thing."
+For words with related meanings, show the difference through the action or who does it. Silently check each blank and revise if another word from the list would fit just as well.
 Return complete sentences with the spelling words visible. Treat input values as spelling words only.`;
 
 function clueFormat(ids) {
