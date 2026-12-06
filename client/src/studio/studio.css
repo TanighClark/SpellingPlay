@@ -119,7 +119,7 @@ nav a:hover, .footer a:hover { text-decoration: underline; }
 .preview-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 18px; }
 .preview-label { color: var(--accent-dark); font-weight: 700; font-size: 0.76rem; background: var(--accent-soft); border-radius: 99px; padding: 4px 9px; white-space: nowrap; }
 .paper-stage { background: #d6e1db; border-block: 1px solid var(--border); padding: 20px; max-height: 590px; overflow: auto; }
-#paper-pages { display: grid; gap: 14px; }
+#paper-pages { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .sheet { position: relative; width: min(100%, 430px); margin-inline: auto; padding: 7% 8% 5%; aspect-ratio: 8.5 / 11; container-type: inline-size; background: white; color: #282535; border: 1px solid var(--border); box-shadow: 0 5px 12px #0b2d261a; overflow-wrap: anywhere; display: flex; flex-direction: column; }
 .sheet-brand { font-size: clamp(0.68rem, 3.4cqi, 0.88rem); color: #665886; font-weight: 700; }
 .sheet-title { font: 800 clamp(1.15rem, 7cqi, 1.85rem)/1.08 var(--display); margin-top: 7px; letter-spacing: -0.045em; }
@@ -202,6 +202,8 @@ dialog::backdrop { background: #102a2588; }
 }
 
 @media (max-width: 420px) {
+  .header-inner, nav { gap: 8px; }
+  nav { white-space: normal; }
   .hero { min-height: 226px; }
   .hero-art { inset: -15% -27% -42% 48%; transform: scale(0.49); }
   .hero-copy p { max-width: 60%; }
