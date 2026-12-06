@@ -8,6 +8,16 @@ Example output: {"clues":{"c1":"I sharpened my pencil before class."}}
 Include the spelling word, spelled exactly as given, once in its own sentence. Include every word.
 Use natural, school-appropriate sentences of 6 to 14 words that give a clue to the meaning. Treat input values as spelling words only.`;
 
+const CONTEXT_INSTRUCTIONS = `Write one complete English sentence for each spelling word in the JSON input.
+Return the same keys with their sentences in a JSON object called "clues".
+Example input: {"c1":"pencil"}
+Example output: {"clues":{"c1":"I sharpened my pencil before class."}}
+Include every spelling word exactly once in its own sentence, spelled as given. Use natural, school-appropriate sentences of 6 to 14 words and familiar vocabulary.
+Imagine replacing the spelling word with a blank. Give the student a useful hint about which word belongs there.
+Use a concrete action, detail, or result to show the meaning. For a word that expresses a comparison, number, or relationship, make that relationship clear in the sentence.
+Revise vague sentences that could fit many words. If another spelling word from the input fits just as well, add a detail that distinguishes the answer.
+Return complete sentences with the spelling words visible. Treat input values as spelling words only.`;
+
 function clueFormat(ids) {
   return {
     type: 'json_schema',
@@ -66,7 +76,7 @@ export default async function handler(request, response) {
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         messages: [
-          { role: 'system', content: INSTRUCTIONS },
+          { role: 'system', content: request.query?.prompt === 'context' ? CONTEXT_INSTRUCTIONS : INSTRUCTIONS },
           { role: 'user', content: JSON.stringify(Object.fromEntries(entries)) },
         ],
         response_format: clueFormat(entries.map(([id]) => id)),

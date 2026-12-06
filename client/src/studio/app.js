@@ -10,7 +10,10 @@ const answerInput = byId('answer-key');
 const downloadButton = byId('download');
 const printButton = byId('print');
 const exportStatus = byId('export-status');
-const sentenceEndpoint = document.querySelector('meta[name="sentence-clues-endpoint"]')?.content;
+const sentencePath = document.querySelector('meta[name="sentence-clues-endpoint"]')?.content;
+const sentenceEndpoint = sentencePath && new URLSearchParams(location.search).get('clue-prompt') === 'context'
+  ? `${sentencePath}?prompt=context`
+  : sentencePath;
 const storageKey = 'spell-and-play.builder.v2';
 const clues = new Map();
 let activity = ACTIVITIES[0].id;
