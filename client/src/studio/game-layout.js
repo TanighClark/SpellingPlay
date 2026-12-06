@@ -112,15 +112,19 @@ export function layoutGame(game, answerKey) {
       text(note, x + 31, y + 28, 10, { width: 214, color: QUIET });
     }
 
+    const rowsTop = 154;
+    const rowHeight = 44;
+    const rollBoxWidth = 29;
+    const rollBoxX = GAME_BODY_WIDTH - rollBoxWidth;
     for (const [index, word] of game.words.entries()) {
-      const y = 166 + index * 44;
-      text(word, 0, y, 13, { width: 345, bold: true });
-      text('Roll', 445, y, 11, { color: QUIET });
-      box(477, y - 13, 29, 17, { stroke: RULE });
-      rule(0, y + 17, GAME_BODY_WIDTH);
-      rule(0, y + 33, GAME_BODY_WIDTH);
+      const rowTop = rowsTop + index * rowHeight;
+      text(word, 0, rowTop + 18, 13, { width: 345, bold: true });
+      text('Roll', rollBoxX - 30, rowTop + 18, 11, { color: QUIET });
+      box(rollBoxX, rowTop + 6, rollBoxWidth, 16, { stroke: RULE });
+      rule(0, rowTop + 28, GAME_BODY_WIDTH);
+      rule(0, rowTop + rowHeight, GAME_BODY_WIDTH);
     }
-    return 167 + game.words.length * 44;
+    return rowsTop + game.words.length * rowHeight + 12;
   }
 
   function secret() {
