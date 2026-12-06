@@ -66,11 +66,13 @@
       </div>
 
       <section class="card preview-card" id="preview" aria-labelledby="preview-heading">
-        <div class="preview-head"><div class="card-intro"><span class="section-icon preview-icon" aria-hidden="true">▤</span><div><h2 id="preview-heading">Worksheet preview</h2><p id="preview-meta">US Letter · 8.5 × 11 in</p></div></div><span class="preview-label" id="preview-label">Example</span></div>
-        <div class="preview-actions">
-          <label class="check"><input id="answer-key" type="checkbox"> Include answer key</label>
-          <div class="action-buttons"><button class="button secondary" id="print" type="button">Print</button><button class="button primary" id="download" type="button">Download PDF</button></div>
-          <p role="status" id="export-status" class="export-status" hidden></p>
+        <div class="preview-toolbar">
+          <div class="preview-head"><div class="card-intro"><span class="section-icon preview-icon" aria-hidden="true">▤</span><div><h2 id="preview-heading">Worksheet preview</h2><p id="preview-meta">US Letter · 8.5 × 11 in</p></div></div><span class="preview-label" id="preview-label">Example</span></div>
+          <div class="preview-actions">
+            <label class="check"><input id="answer-key" type="checkbox"> Include answer key</label>
+            <div class="action-buttons"><button class="button secondary" id="print" type="button">Print</button><button class="button primary" id="download" type="button">Download PDF</button></div>
+            <p role="status" id="export-status" class="export-status" hidden></p>
+          </div>
         </div>
         <div id="paper-stage" class="paper-stage" role="region" aria-label="Worksheet pages" tabindex="0"><div id="paper-pages"></div></div>
       </section>

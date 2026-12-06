@@ -48,7 +48,7 @@ nav a:hover, .footer a:hover { text-decoration: underline; }
 .hero::before { content: ''; position: absolute; inset: 0 0 0 55%; background-image: radial-gradient(#9ed2b94d 1px, transparent 1px); background-size: 17px 17px; mask-image: linear-gradient(to right, transparent, black); }
 .hero-copy { position: relative; z-index: 1; }
 .hero h1 { font: 700 clamp(1.9rem, 3.25vw, 3.15rem)/1.09 var(--display); letter-spacing: -0.037em; }
-.hero h1 em { color: var(--gold); font-style: normal; }
+.hero h1 em { color: var(--gold); font-style: normal; white-space: nowrap; }
 .hero-copy p { color: #e4f2ea; font-size: 1rem; line-height: 1.45; margin-top: 7px; }
 .hero-art { display: none; }
 .art-paper { position: absolute; border: 2px solid #0b2d26; border-radius: 11px; width: 188px; height: 216px; }
@@ -124,7 +124,7 @@ nav a:hover, .footer a:hover { text-decoration: underline; }
 .paper-stage { flex: 1; background: #d6e1db; border-top: 1px solid var(--border); padding: 16px 18px; max-height: clamp(440px, calc(100vh - 326px), 650px); overflow: auto; border-radius: 0 0 15px 15px; }
 .paper-stage:focus-visible { outline-offset: -3px; }
 #paper-pages { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.sheet { position: relative; width: min(100%, clamp(345px, 46vh, 445px)); margin-inline: auto; padding: clamp(16px, 4.4vw, 35px) clamp(17px, 4.8vw, 38px) clamp(13px, 3vw, 24px); aspect-ratio: 8.5 / 11; container-type: inline-size; background: white; color: #282535; border: 1px solid var(--border); box-shadow: 0 5px 12px #0b2d261a; overflow-wrap: anywhere; display: flex; flex-direction: column; }
+.sheet { position: relative; width: min(100%, clamp(340px, 43vh, 415px)); margin-inline: auto; padding: clamp(16px, 4.4vw, 26px) clamp(17px, 4.8vw, 35px) clamp(13px, 3vw, 20px); aspect-ratio: 8.5 / 11; container-type: inline-size; background: white; color: #282535; border: 1px solid var(--border); box-shadow: 0 5px 12px #0b2d261a; overflow-wrap: anywhere; display: flex; flex-direction: column; }
 .sheet-brand { font-size: clamp(0.68rem, 3.4cqi, 0.88rem); color: #665886; font-weight: 700; }
 .sheet-title { font: 800 clamp(1.15rem, 7cqi, 1.85rem)/1.08 var(--display); margin-top: 7px; letter-spacing: -0.045em; }
 .sheet-activity { font: 700 clamp(0.82rem, 4.8cqi, 1.18rem)/1.2 var(--display); margin-top: 4px; }
@@ -132,7 +132,7 @@ nav a:hover, .footer a:hover { text-decoration: underline; }
 .sheet-fields span { display: flex; flex: 1; gap: 5px; align-items: baseline; }
 .sheet-fields i { flex: 1; border-bottom: 1px solid #a7a1b0; }
 .sheet-instructions { font-size: clamp(0.69rem, 3.5cqi, 0.86rem); margin-bottom: 10px; }
-.sheet-grid { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); width: min(100%, 310px); margin: 9px auto 14px; padding: 5px; border: 1px solid #d6cfde; border-radius: 5px; font-size: min(0.94rem, calc(85cqi / var(--columns))); font-weight: 700; text-align: center; line-height: 1; }
+.sheet-grid { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); width: min(100%, 270px); margin: 9px auto 14px; padding: 5px; border: 1px solid #d6cfde; border-radius: 5px; font-size: min(0.94rem, calc(85cqi / var(--columns))); font-weight: 700; text-align: center; line-height: 1; }
 .grid-row { display: contents; }
 .sheet-grid span { display: grid; place-items: center; aspect-ratio: 1; }
 .sheet-grid .marked { background: #ddd4ef; }
@@ -183,6 +183,12 @@ dialog::backdrop { background: #102a2588; }
   .choice { min-height: 66px; }
 }
 
+@media screen and (min-width: 1650px) {
+  .preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .preview-head { justify-content: flex-start; padding: 15px 0 15px 18px; }
+  .preview-actions { justify-content: flex-end; max-width: 54%; padding: 12px 18px 12px 0; }
+}
+
 @media (max-width: 900px) {
   .workspace { gap: 13px; }
   .words-card, .activity-card, .preview-head, .preview-actions { padding-inline: 14px; }
@@ -217,7 +223,7 @@ dialog::backdrop { background: #102a2588; }
 @page { size: letter; margin: 0.42in; }
 @media print {
   body { background: white; }
-  .header, .hero, .controls, .preview-head, .preview-actions, .footer, .skip, dialog { display: none !important; }
+  .header, .hero, .controls, .preview-toolbar, .footer, .skip, dialog { display: none !important; }
   main.shell, .workspace, .preview-card, .paper-stage, #paper-pages { display: block; width: auto; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible; background: white; }
   .sheet { width: auto; min-height: 10in; aspect-ratio: auto; margin: 0; padding: 4px 9px 0; border: 0; box-shadow: none; break-inside: avoid; }
   .sheet:not(:last-child) { break-after: page; }
